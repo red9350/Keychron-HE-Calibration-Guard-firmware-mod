@@ -1,7 +1,7 @@
-# K10 HE Calibration Guard
+# Keychron HE Calibration Guard
 
-A firmware mod for the **Keychron K10 HE** and
-[Keychron's QMK firmware](https://github.com/Keychron/qmk_firmware)(or similar keychron keyboards).
+A firmware mod for **Keychron HE boards** and
+[Keychron's QMK firmware](https://github.com/Keychron/qmk_firmware).
 
 The stock firmware keeps adjusting each key's calibration while you type
 (auto-calibration) and **saves** the results. A few very hard presses can leave a key
