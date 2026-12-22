@@ -1,0 +1,64 @@
+diff --git a/keyboards/keychron/common/analog_matrix/analog_matrix.c b/keyboards/keychron/common/analog_matrix/analog_matrix.c
+index 9b24c4c..0724631 100644
+--- a/keyboards/keychron/common/analog_matrix/analog_matrix.c
++++ b/keyboards/keychron/common/analog_matrix/analog_matrix.c
+@@ -476,6 +476,31 @@ void auto_calibration_init(void) {
+         }
+ }
+ 
++/* Calibration guard: whether auto-calibration results may be saved permanently.
++ * Stock behaviour is true; a keymap can override this. */
++__attribute__((weak)) bool auto_calibration_save_kb(void) {
++    return true;
++}
++
++/* Calibration guard: put the live calibration back to the permanently saved one.
++ * Does nothing and returns false while a calibration is in progress. */
++bool analog_matrix_restore_saved_calibration(bool restore_zero_travel) {
++    if (cali_state != CALIB_OFF) return false;
++
++    for (uint8_t r = 0; r < MATRIX_ROWS; r++) {
++        for (uint8_t c = 0; c < MATRIX_COLS; c++) {
++            if ((analog_matrix_mask[r] & (0x01U << c)) == 0) continue;
++            if (restore_zero_travel) calib_values[r][c].zero_travel = saved_calib_values[r][c].zero_travel;
++            calib_values[r][c].full_travel = saved_calib_values[r][c].full_travel;
++        }
++    }
++    update_default_travel();
++    update_travel_configs();
++    update_scale_factors();
++    auto_calibration_init();
++    return true;
++}
++
+ void auto_caliration_check(uint8_t row, uint8_t col, uint16_t value) {
+     calibration_t *p = &auto_calib[row][col];
+ 
+@@ -543,9 +568,11 @@ void auto_caliration_check(uint8_t row, uint8_t col, uint16_t value) {
+ 
+                     if (abs(saved_calib_values[row][col].zero_travel - calib_values[row][col].zero_travel) > 15 || abs(saved_calib_values[row][col].full_travel - calib_values[row][col].full_travel) > 50) {
+                         /* Save */
+-                        saved_calib_values[row][col].zero_travel = calib_values[row][col].zero_travel;
+-                        saved_calib_values[row][col].full_travel = calib_values[row][col].full_travel;
+-                        save_calibration_value(row, col);
++                        if (auto_calibration_save_kb()) {
++                            saved_calib_values[row][col].zero_travel = calib_values[row][col].zero_travel;
++                            saved_calib_values[row][col].full_travel = calib_values[row][col].full_travel;
++                            save_calibration_value(row, col);
++                        }
+                     } else {
+                         calib_values[row][col].full_travel = p->value.full_travel - 15;
+                     }
+diff --git a/keyboards/keychron/common/analog_matrix/analog_matrix.h b/keyboards/keychron/common/analog_matrix/analog_matrix.h
+index 0528afc..f74b031 100644
+--- a/keyboards/keychron/common/analog_matrix/analog_matrix.h
++++ b/keyboards/keychron/common/analog_matrix/analog_matrix.h
+@@ -121,6 +121,8 @@ uint8_t      analog_matrix_get_travel(uint8_t row, uint8_t col);
+ uint8_t      analog_matrix_get_key_mode(uint8_t row, uint8_t col);
+ bool         analog_matrix_get_key_state(uint8_t row, uint8_t col);
+ bool         analog_matrix_calibrating(void);
++bool         auto_calibration_save_kb(void);
++bool         analog_matrix_restore_saved_calibration(bool restore_zero_travel);
+ matrix_row_t analog_matrix_get_row(uint8_t row);
+ void         analog_matrix_rx(uint8_t *data, uint8_t length);
+ void         analog_matrix_task(void);
