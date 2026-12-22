@@ -116,7 +116,7 @@ it.
    cp /path/to/calibration_guard.c calguard/
    ```
    
-   To combine it with my other firmware mods (lock-light and profile-switch), put all the `.c` files in
+   To combine it with my other firmware mods ([Lock light](https://github.com/red9350/Keychron-Lock-Indicator-firmware-mod) and [HE Profile switch](https://github.com/red9350/Keychron-HE-OS-Switch-Profiles-firmware-mod)), put all the `.c` files in
 	one keymap folder and list them in a single `rules.mk` containing:
 
 	```make
